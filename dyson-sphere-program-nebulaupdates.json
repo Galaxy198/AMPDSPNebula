@@ -18,6 +18,27 @@
         "SkipOnFailure": false
     },
     {
+        "UpdateStageName": "Create Steam API Stand-in Script",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceData": "#!/bin/bash\n# Replaces the game's steam_api64.dll with the gbe_fork Steam API emulator so the game can start without a Steam client.\n# SteamCMD restores the original DLL on every update, so this runs after each download.\n# Usage: dsp-steamstub.sh <game dir>\nset -euo pipefail\nBASE=\"${1:-}\"; BASE=\"${BASE%/}\"\nRELEASE_URL=\"https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_27/emu-win-release-vs22.7z\"\nRELEASE_SHA256=\"300186c34f49a9ea75b33ce2af299267cc1dad0225cf45e81a229578d4e11c85\"\nDLL_DIR=\"$BASE/DSPGAME_Data/Plugins/x86_64\"\n\n[[ -d \"$DLL_DIR\" ]] || { echo \"Game directory not found or incomplete: $DLL_DIR\"; exit 1; }\ncommand -v 7z >/dev/null || { echo \"7z is not available in this container (Meta.ExtraContainerPackages must include 7zip, then restart the instance)\"; exit 1; }\n\nWORK=\"$(mktemp -d)\"; trap 'rm -rf \"$WORK\"' EXIT\ncurl -fsSL -o \"$WORK/emu.7z\" \"$RELEASE_URL\"\necho \"$RELEASE_SHA256  $WORK/emu.7z\" | sha256sum -c - >/dev/null || { echo \"Checksum mismatch for the Steam API emulator download - refusing to install it\"; exit 1; }\n7z x -y -o\"$WORK\" \"$WORK/emu.7z\" \"release/regular/x64/steam_api64.dll\" >/dev/null\ncp -f \"$WORK/release/regular/x64/steam_api64.dll\" \"$DLL_DIR/steam_api64.dll\"\nmkdir -p \"$DLL_DIR/steam_settings\"\necho 1366540 > \"$DLL_DIR/steam_settings/steam_appid.txt\"\n: > \"$DLL_DIR/steam_settings/disable_networking.txt\"\necho \"Steam API emulator installed (release-2026_09_27)\"\n",
+        "UpdateSourceArgs": "{{$FullRootDir}}dsp-steamstub.sh",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false,
+        "UpdateSourceConditionSetting": "UseSteamStub",
+        "UpdateSourceConditionValue": "true"
+    },
+    {
+        "UpdateStageName": "Install Steam API Stand-in",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "\"{{$FullRootDir}}dsp-steamstub.sh\" \"{{$FullBaseDir}}\"",
+        "SkipOnFailure": false,
+        "UpdateSourceConditionSetting": "UseSteamStub",
+        "UpdateSourceConditionValue": "true"
+    },
+    {
         "UpdateStageName": "Initialise Wine",
         "UpdateSourcePlatform": "Linux",
         "UpdateSource": "Executable",

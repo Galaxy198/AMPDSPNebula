@@ -133,5 +133,22 @@
         "ParamFieldName": "ExtraMods",
         "IncludeInCommandLine": false,
         "DefaultValue": ""
+    },
+    {
+        "DisplayName": "Use Steam API Stand-in",
+        "Category": "Updates",
+        "Subcategory": "Mods:extension:1",
+        "Description": "Dyson Sphere Program quits at start-up if it cannot reach a Steam client, and a headless server has none. When enabled, each update replaces the game's steam_api64.dll with the gbe_fork Steam API emulator (a pinned, checksum-verified release). Leave enabled unless you run a Steam client yourself. NOTE: Update the server after changing it, and restart the instance after the first time so the 7zip package is installed.",
+        "Keywords": "steam,emulator,gbe,goldberg,steam_api64,offline",
+        "FieldName": "UseSteamStub",
+        "InputType": "checkbox",
+        "IsFlagArgument": false,
+        "ParamFieldName": "UseSteamStub",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "true",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
     }
 ]
