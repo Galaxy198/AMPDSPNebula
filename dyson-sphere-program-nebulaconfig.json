@@ -3,7 +3,7 @@
         "DisplayName": "Startup Mode",
         "Category": "Dyson Sphere Program:public",
         "Subcategory": "Server:dns:1",
-        "Description": "What the server does when it starts. 'Load latest save' needs an existing save in the server's save folder. 'Custom' starts with no mode, so put your own flags (for example -load mysave, or -newgame 1234 64 1) in Additional Arguments.",
+        "Description": "What the server does when it starts. On the FIRST start there is no save yet, so choose a new-game option; afterwards switch to 'Load the latest save', otherwise every restart begins a new game. 'Custom' starts with no mode, so put your own flags (for example -load mysave, or -newgame 1234 64 1) in Additional Arguments.",
         "Keywords": "start,load,save,new game,seed",
         "FieldName": "StartupMode",
         "InputType": "enum",
