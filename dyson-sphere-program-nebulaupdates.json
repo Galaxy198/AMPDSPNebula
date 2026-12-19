@@ -53,7 +53,7 @@
         "UpdateStageName": "Create Default Nebula Config",
         "UpdateSourcePlatform": "All",
         "UpdateSource": "CreateFile",
-        "UpdateSourceData": "[Nebula - Settings]\n\nHostPort = {{$ApplicationPort1}}\n",
+        "UpdateSourceData": "[Nebula - Settings]\n\nHostPort = {{$ApplicationPort1}}\nEnableDiscordRPC = false\n",
         "UpdateSourceArgs": "{{$FullBaseDir}}BepInEx/config/nebula.cfg",
         "OverwriteExistingFiles": false,
         "SkipOnFailure": false
