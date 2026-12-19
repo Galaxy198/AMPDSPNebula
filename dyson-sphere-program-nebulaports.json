@@ -1,0 +1,12 @@
+[
+    {
+        "Protocol": "TCP",
+        "Port": 8469,
+        "Offset": 0,
+        "Range": 1,
+        "Ref": "ApplicationPort1",
+        "Name": "Nebula Game Port",
+        "Description": "Port that Nebula clients connect to (HostPort in nebula.cfg)",
+        "ChildPorts": null
+    }
+]

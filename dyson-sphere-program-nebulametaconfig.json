@@ -1,0 +1,18 @@
+[
+    {
+        "ConfigFile": "BepInEx/config/nebula.cfg",
+        "AutoMap": true,
+        "Importable": false,
+        "ConfigType": "ini",
+        "ConfigFormat": "{0} = {1}",
+        "ConfigFormatRegex": "^(?<key>.+?) = (?<value>.*?)$"
+    },
+    {
+        "ConfigFile": "BepInEx/config/BepInEx.cfg",
+        "AutoMap": true,
+        "Importable": false,
+        "ConfigType": "ini",
+        "ConfigFormat": "{0} = {1}",
+        "ConfigFormatRegex": "^(?<key>.+?) = (?<value>.*?)$"
+    }
+]

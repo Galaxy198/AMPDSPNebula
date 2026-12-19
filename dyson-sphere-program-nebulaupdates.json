@@ -1,0 +1,61 @@
+[
+    {
+        "UpdateStageName": "Dyson Sphere Program Download",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "SteamCMD",
+        "UpdateSourceData": "1366540",
+        "UpdateSourceArgs": "1366540",
+        "ForceDownloadPlatform": "Windows",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Create steam_appid.txt",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceData": "1366540",
+        "UpdateSourceArgs": "{{$FullBaseDir}}steam_appid.txt",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Initialise Wine",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "-c \"if [[ ! -x /usr/bin/wine ]]; then echo 'ERROR: Wine was not found at /usr/bin/wine. Use a container instance with the cubecoders/ampbase:wine-stable image, or install Wine (latest stable from winehq.org) on a host without containers.'; exit 1; fi; WINEPREFIX=\\\"{{$FullRootDir}}.wine\\\" WINEARCH=win64 WINEDEBUG=-all /usr/bin/wineboot --init --update || { echo 'wineboot was interrupted, retrying'; rm -f \\\"{{$FullRootDir}}.wine/.update-timestamp\\\"; WINEPREFIX=\\\"{{$FullRootDir}}.wine\\\" WINEARCH=win64 WINEDEBUG=-all /usr/bin/wineboot --init --update; }\"",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Create Mod Installer Script",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceData": "#!/bin/bash\n# Installs BepInEx + Nebula (and every dependency Thunderstore declares) into a Dyson Sphere Program game directory.\n# Usage: dsp-mods.sh <game dir> [nebula version] [extra mods]\n#   nebula version : x.y.z, or empty for the latest release\n#   extra mods     : space/comma separated \"Namespace/Name\" or \"Namespace/Name:x.y.z\"\nset -uo pipefail\n\nBASE=\"${1:-}\"; BASE=\"${BASE%/}\"\nNEBULA_VERSION=\"${2:-}\"\nEXTRA_MODS=\"${3:-}\"\nAPI=\"https://thunderstore.io/api/experimental/package\"\n\nif [[ -z \"$BASE\" || ! -d \"$BASE\" ]]; then echo \"Game directory not found: '$BASE'\"; exit 1; fi\nfor tool in curl jq unzip; do command -v \"$tool\" >/dev/null || { echo \"Missing required tool: $tool\"; exit 1; }; done\n\nWORK=\"$(mktemp -d)\"; trap 'rm -rf \"$WORK\"' EXIT\ndeclare -A SEEN\n\ninstall_package() {\n    local ref=\"$1\" ver=\"${2:-}\" meta url name dep d target found\n    [[ \"$ref\" =~ ^[A-Za-z0-9_]+/[A-Za-z0-9_]+$ ]] || { echo \"Invalid package reference: $ref\"; return 1; }\n    [[ -z \"$ver\" || \"$ver\" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]] || { echo \"Invalid version for $ref: $ver\"; return 1; }\n    [[ -n \"${SEEN[${ref,,}]:-}\" ]] && return 0\n    SEEN[${ref,,}]=1\n\n    if [[ -n \"$ver\" ]]; then\n        meta=\"$(curl -fsSL \"$API/$ref/$ver/\")\" || { echo \"Could not find $ref $ver on Thunderstore\"; return 1; }\n    else\n        meta=\"$(curl -fsSL \"$API/$ref/\")\" || { echo \"Could not find $ref on Thunderstore\"; return 1; }\n        meta=\"$(jq '.latest' <<<\"$meta\")\"\n    fi\n    ver=\"$(jq -r '.version_number' <<<\"$meta\")\"\n    url=\"$(jq -r '.download_url' <<<\"$meta\")\"\n\n    # Dependencies are listed as Namespace-Name-x.y.z and are installed first, at the version Thunderstore specifies.\n    while read -r dep; do\n        [[ -z \"$dep\" ]] && continue\n        install_package \"${dep%%-*}/$(cut -d- -f2 <<<\"$dep\")\" \"${dep##*-}\" || return 1\n    done < <(jq -r '.dependencies[]?' <<<\"$meta\")\n\n    name=\"${ref//\\//-}\"\n    echo \"Installing $ref $ver\"\n    curl -fsSL -o \"$WORK/$name.zip\" \"$url\" || { echo \"Download failed for $ref $ver\"; return 1; }\n    rm -rf \"$WORK/x\"; mkdir -p \"$WORK/x\"\n    unzip -q -o \"$WORK/$name.zip\" -d \"$WORK/x\" || { echo \"Could not extract $ref $ver\"; return 1; }\n\n    if [[ -d \"$WORK/x/BepInExPack\" ]]; then\n        # The BepInEx pack: loader, winhttp.dll and doorstop_config.ini go in the game root.\n        cp -rf \"$WORK/x/BepInExPack/.\" \"$BASE/\"\n    elif [[ -d \"$WORK/x/BepInEx\" ]]; then\n        mkdir -p \"$BASE/BepInEx\"; cp -rf \"$WORK/x/BepInEx/.\" \"$BASE/BepInEx/\"\n    else\n        found=0\n        for d in plugins patchers monomod core config; do\n            [[ -d \"$WORK/x/$d\" ]] || continue\n            found=1; target=\"$BASE/BepInEx/$d\"\n            if [[ \"$d\" == \"config\" ]]; then\n                # Never replace the shared config directory: it holds the user's settings.\n                mkdir -p \"$target\"; cp -rn \"$WORK/x/$d/.\" \"$target/\"\n                continue\n            fi\n            target=\"$target/$name\"\n            rm -rf \"${target:?}\"; mkdir -p \"$target\"; cp -rf \"$WORK/x/$d/.\" \"$target/\"\n        done\n        if [[ $found -eq 0 ]]; then\n            # Flat package: every file is a plugin file.\n            target=\"$BASE/BepInEx/plugins/$name\"\n            rm -rf \"${target:?}\"; mkdir -p \"$target\"\n            rm -f \"$WORK/x/manifest.json\" \"$WORK/x/icon.png\" \"$WORK/x/README.md\" \"$WORK/x/CHANGELOG.md\"\n            cp -rf \"$WORK/x/.\" \"$target/\"\n        fi\n    fi\n}\n\nstatus=0\ninstall_package \"nebula/NebulaMultiplayerMod\" \"$NEBULA_VERSION\" || status=1\n\nfor item in ${EXTRA_MODS//,/ }; do\n    install_package \"${item%%:*}\" \"$([[ \"$item\" == *:* ]] && echo \"${item##*:}\")\" || status=1\ndone\n\nmkdir -p \"$BASE/BepInEx/config\" \"$BASE/BepInEx/plugins\"\nif [[ $status -eq 0 ]]; then echo \"BepInEx and Nebula installed\"; else echo \"One or more packages failed to install\"; fi\nexit $status\n",
+        "UpdateSourceArgs": "{{$FullRootDir}}dsp-mods.sh",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Install BepInEx and Nebula",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "\"{{$FullRootDir}}dsp-mods.sh\" \"{{$FullBaseDir}}\" \"{{NebulaVersion}}\" \"{{ExtraMods}}\"",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Create Nebula Config Directory",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "CreateDirectory",
+        "UpdateSourceArgs": "{{$FullBaseDir}}BepInEx/config",
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Create Default Nebula Config",
+        "UpdateSourcePlatform": "All",
+        "UpdateSource": "CreateFile",
+        "UpdateSourceData": "[Nebula - Settings]\n\nHostPort = {{$ApplicationPort1}}\n",
+        "UpdateSourceArgs": "{{$FullBaseDir}}BepInEx/config/nebula.cfg",
+        "OverwriteExistingFiles": false,
+        "SkipOnFailure": false
+    }
+]

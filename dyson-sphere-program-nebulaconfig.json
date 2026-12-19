@@ -1,0 +1,137 @@
+[
+    {
+        "DisplayName": "Startup Mode",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "What the server does when it starts. 'Load latest save' needs an existing save in the server's save folder. 'Custom' starts with no mode, so put your own flags (for example -load mysave, or -newgame 1234 64 1) in Additional Arguments.",
+        "Keywords": "start,load,save,new game,seed",
+        "FieldName": "StartupMode",
+        "InputType": "enum",
+        "IsFlagArgument": false,
+        "ParamFieldName": "StartupMode",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "-nebula-server -load-latest",
+        "EnumValues": {
+            "-nebula-server -load-latest": "Load the latest save",
+            "-nebula-server -newgame-default": "Start a new game (vanilla default settings)",
+            "-nebula-server -newgame-cfg": "Start a new game (settings from nebulaGameDescSettings.cfg)",
+            "-nebula-server": "Custom (use Additional Arguments)"
+        }
+    },
+    {
+        "DisplayName": "Additional Arguments",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Extra command line arguments, for example -ups 60 or -load mysave.",
+        "Keywords": "arguments,flags,ups,load",
+        "FieldName": "CustomArgs",
+        "InputType": "text",
+        "IsFlagArgument": false,
+        "ParamFieldName": "CustomArgs",
+        "IncludeInCommandLine": false,
+        "DefaultValue": ""
+    },
+    {
+        "DisplayName": "Server Password",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Password players must enter to join. Leave empty for none.",
+        "Keywords": "password,join",
+        "FieldName": "ServerPassword",
+        "InputType": "password",
+        "IsFlagArgument": false,
+        "ParamFieldName": "Nebula - Settings.ServerPassword",
+        "IncludeInCommandLine": false,
+        "DefaultValue": ""
+    },
+    {
+        "DisplayName": "Auto Pause When Empty",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Pause the simulation while no players are connected.",
+        "Keywords": "pause,idle",
+        "FieldName": "AutoPauseEnabled",
+        "InputType": "checkbox",
+        "IsFlagArgument": false,
+        "ParamFieldName": "Nebula - Settings.AutoPauseEnabled",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "true",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    },
+    {
+        "DisplayName": "Sync UPS",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Keep clients' game speed in step with the server.",
+        "Keywords": "ups,speed,sync",
+        "FieldName": "SyncUps",
+        "InputType": "checkbox",
+        "IsFlagArgument": false,
+        "ParamFieldName": "Nebula - Settings.SyncUps",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "true",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    },
+    {
+        "DisplayName": "Remote Access",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Remote Admin:admin_panel_settings:2",
+        "Description": "Let authenticated players run server commands from the in-game chat.",
+        "Keywords": "remote,admin,commands",
+        "FieldName": "RemoteAccessEnabled",
+        "InputType": "checkbox",
+        "IsFlagArgument": false,
+        "ParamFieldName": "Nebula - Settings.RemoteAccessEnabled",
+        "IncludeInCommandLine": false,
+        "DefaultValue": "false",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    },
+    {
+        "DisplayName": "Remote Access Password",
+        "Category": "Dyson Sphere Program:public",
+        "Subcategory": "Remote Admin:admin_panel_settings:2",
+        "Description": "Password players use to authenticate for remote access.",
+        "Keywords": "remote,admin,password",
+        "FieldName": "RemoteAccessPassword",
+        "InputType": "password",
+        "IsFlagArgument": false,
+        "ParamFieldName": "Nebula - Settings.RemoteAccessPassword",
+        "IncludeInCommandLine": false,
+        "DefaultValue": ""
+    },
+    {
+        "DisplayName": "Nebula Version",
+        "Category": "Updates",
+        "Subcategory": "Mods:extension:1",
+        "Description": "Nebula version to install, such as 0.9.27. Leave empty for the latest. This must match the version your players run. NOTE: Update the server after changing it.",
+        "Keywords": "nebula,version,mod",
+        "FieldName": "NebulaVersion",
+        "InputType": "text",
+        "IsFlagArgument": false,
+        "ParamFieldName": "NebulaVersion",
+        "IncludeInCommandLine": false,
+        "DefaultValue": ""
+    },
+    {
+        "DisplayName": "Additional Thunderstore Mods",
+        "Category": "Updates",
+        "Subcategory": "Mods:extension:1",
+        "Description": "Extra mods to install from the Dyson Sphere Program community on Thunderstore, as Namespace/Name or Namespace/Name:1.2.3, separated by spaces or commas. Their dependencies are installed automatically. NOTE: Update the server after changing it.",
+        "Keywords": "mods,thunderstore,plugins",
+        "FieldName": "ExtraMods",
+        "InputType": "text",
+        "IsFlagArgument": false,
+        "ParamFieldName": "ExtraMods",
+        "IncludeInCommandLine": false,
+        "DefaultValue": ""
+    }
+]
